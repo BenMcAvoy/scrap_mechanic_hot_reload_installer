@@ -4,6 +4,9 @@ This project builds a standalone x64 installer. The installer embeds the
 `version.dll` proxy, Scrap Mechanic SDK, and Lua Hot Reload DLL, then writes
 them beside `ScrapMechanic.exe`.
 
+The installer handles both standard layouts where `ScrapMechanic.exe` is in
+the game root and installations where it is under the `Release` directory.
+
 Clone the repository with its pinned build dependencies:
 
 ```powershell

@@ -59,7 +59,16 @@ void add_vdf_libraries(const fs::path &steam, std::vector<fs::path> &result) {
 }
 
 bool valid_game_directory(const fs::path &directory) {
-    return fs::is_regular_file(directory / L"ScrapMechanic.exe");
+    return fs::is_regular_file(directory / L"ScrapMechanic.exe") ||
+           fs::is_regular_file(directory / L"Release" / L"ScrapMechanic.exe");
+}
+
+fs::path executable_directory(fs::path directory) {
+    if (fs::is_regular_file(directory / L"ScrapMechanic.exe"))
+        return directory;
+    if (fs::is_regular_file(directory / L"Release" / L"ScrapMechanic.exe"))
+        return directory / L"Release";
+    return {};
 }
 
 std::vector<fs::path> find_game_directories() {
@@ -120,8 +129,9 @@ std::wstring timestamp() {
     return std::to_wstring(std::chrono::duration_cast<std::chrono::seconds>(now).count());
 }
 
-bool install(const fs::path &game) {
-    if (!valid_game_directory(game)) {
+bool install(fs::path game) {
+    game = executable_directory(game);
+    if (game.empty()) {
         MessageBoxW(nullptr, L"That folder does not contain ScrapMechanic.exe.", L"Scrap Mechanic Hot Reload", MB_ICONERROR);
         return false;
     }
@@ -184,7 +194,7 @@ bool install(const fs::path &game) {
     fs::remove_all(temp, error);
 
     std::wofstream manifest(game / L"scrap_hot_reload_install.json", std::ios::trunc);
-    manifest << L"{\n  \"version\": \"0.1.0\",\n  \"installed_at\": \"" << stamp << L"\",\n  \"files\": [\"version.dll\", \"scrap_mechanic_sdk.dll\", \"lua_hot_reload.dll\"]\n}\n";
+    manifest << L"{\n  \"version\": \"0.1.1\",\n  \"installed_at\": \"" << stamp << L"\",\n  \"files\": [\"version.dll\", \"scrap_mechanic_sdk.dll\", \"lua_hot_reload.dll\"]\n}\n";
     MessageBoxW(nullptr, L"Scrap Mechanic Hot Reload was installed successfully. Launch the game normally.", L"Scrap Mechanic Hot Reload", MB_ICONINFORMATION);
     return true;
 }
