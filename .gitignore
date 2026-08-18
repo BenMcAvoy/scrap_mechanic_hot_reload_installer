@@ -1,0 +1,5 @@
+.xmake/
+build/
+*.user
+*.suo
+*.log

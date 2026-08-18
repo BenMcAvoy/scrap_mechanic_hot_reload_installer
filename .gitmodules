@@ -1,0 +1,11 @@
+[submodule "deps/lua_hot_reload"]
+	path = deps/lua_hot_reload
+	url = https://github.com/BenMcAvoy/lua_hot_reload.git
+
+[submodule "deps/scrap_mechanic_sdk"]
+	path = deps/scrap_mechanic_sdk
+	url = https://github.com/BenMcAvoy/scrap_mechanic_sdk.git
+
+[submodule "deps/rivet"]
+	path = deps/rivet
+	url = https://github.com/ReDoIngMods/Rivet.git
