@@ -66,10 +66,10 @@ bool valid_game_directory(const fs::path &directory) {
 }
 
 fs::path executable_directory(fs::path directory) {
-    if (fs::is_regular_file(directory / L"ScrapMechanic.exe"))
-        return directory;
     if (fs::is_regular_file(directory / L"Release" / L"ScrapMechanic.exe"))
         return directory / L"Release";
+    if (fs::is_regular_file(directory / L"ScrapMechanic.exe"))
+        return directory;
     return {};
 }
 
@@ -227,7 +227,7 @@ bool install(fs::path game) {
     fs::remove_all(temp, error);
 
     std::wofstream manifest(game / L"scrap_hot_reload_install.json", std::ios::trunc);
-    manifest << L"{\n  \"version\": \"0.1.1\",\n  \"installed_at\": \"" << stamp << L"\",\n  \"files\": [\"version.dll\", \"scrap_mechanic_sdk.dll\", \"lua_hot_reload.dll\"]\n}\n";
+    manifest << L"{\n  \"version\": \"0.1.3\",\n  \"installed_at\": \"" << stamp << L"\",\n  \"files\": [\"version.dll\", \"scrap_mechanic_sdk.dll\", \"lua_hot_reload.dll\"]\n}\n";
     MessageBoxW(nullptr, L"Scrap Mechanic Hot Reload was installed successfully. Launch the game normally.", L"Scrap Mechanic Hot Reload", MB_ICONINFORMATION);
     return true;
 }
