@@ -1,9 +1,11 @@
 #include <windows.h>
+#include <tlhelp32.h>
 #include <shobjidl.h>
 #include <shellapi.h>
 
 #include <array>
 #include <chrono>
+#include <cwchar>
 #include <filesystem>
 #include <fstream>
 #include <regex>
@@ -129,13 +131,44 @@ std::wstring timestamp() {
     return std::to_wstring(std::chrono::duration_cast<std::chrono::seconds>(now).count());
 }
 
+bool game_process_running(const fs::path &game) {
+    const fs::path expected = fs::weakly_canonical(game / L"ScrapMechanic.exe");
+    const HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE)
+        return false;
+
+    PROCESSENTRY32W entry{};
+    entry.dwSize = sizeof(entry);
+    bool found = false;
+    if (Process32FirstW(snapshot, &entry)) {
+        do {
+            if (_wcsicmp(entry.szExeFile, L"ScrapMechanic.exe") != 0)
+                continue;
+            const HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, entry.th32ProcessID);
+            if (!process)
+                continue;
+            std::array<wchar_t, 32768> buffer{};
+            DWORD length = static_cast<DWORD>(buffer.size());
+            if (QueryFullProcessImageNameW(process, 0, buffer.data(), &length)) {
+                const fs::path actual = fs::weakly_canonical(fs::path(std::wstring(buffer.data(), length)));
+                found = _wcsicmp(actual.c_str(), expected.c_str()) == 0;
+            }
+            CloseHandle(process);
+            if (found)
+                break;
+        } while (Process32NextW(snapshot, &entry));
+    }
+    CloseHandle(snapshot);
+    return found;
+}
+
 bool install(fs::path game) {
     game = executable_directory(game);
     if (game.empty()) {
         MessageBoxW(nullptr, L"That folder does not contain ScrapMechanic.exe.", L"Scrap Mechanic Hot Reload", MB_ICONERROR);
         return false;
     }
-    if (FindWindowW(nullptr, L"Scrap Mechanic")) {
+    if (game_process_running(game)) {
         MessageBoxW(nullptr, L"Close Scrap Mechanic before installing the hot-reload proxy.", L"Scrap Mechanic Hot Reload", MB_ICONWARNING);
         return false;
     }
